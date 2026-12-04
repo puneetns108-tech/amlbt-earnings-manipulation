@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\caption{Out-of-sample ranking performance, test years 2003--2008 (mean $\pm$ s.d. over years)}\label{tab:rank}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & PR-AUC & ROC-AUC & R@1\% & R@5\% & R@10\% & P@10\% \\
+\midrule
+Approx. M-Score & 0.0119 $\pm$ 0.0051 & 0.546 $\pm$ 0.044 & 1.9 & 6.8 & 13.4 $\pm$ 6.5 & 1.10 \\
+LR, B8 & 0.0121 $\pm$ 0.0028 & 0.598 $\pm$ 0.038 & 0.6 & 8.5 & 13.5 $\pm$ 3.7 & 1.06 \\
+RF, B8 & 0.0151 $\pm$ 0.0051 & 0.619 $\pm$ 0.034 & 2.7 & 8.8 & 16.2 $\pm$ 11.1 & 1.42 \\
+XGB, B8 & 0.0208 $\pm$ 0.0113 & 0.634 $\pm$ 0.048 & 4.3 & 13.5 & 19.6 $\pm$ 11.3 & 1.61 \\
+LR, ext. & 0.0171 $\pm$ 0.0029 & 0.651 $\pm$ 0.028 & 4.6 & 9.7 & 20.2 $\pm$ 7.8 & 1.54 \\
+RF, ext. & 0.0136 $\pm$ 0.0041 & 0.638 $\pm$ 0.037 & 0.0 & 8.5 & 19.2 $\pm$ 6.8 & 1.50 \\
+XGB, ext. & 0.0149 $\pm$ 0.0054 & 0.643 $\pm$ 0.040 & 2.6 & 8.9 & 21.7 $\pm$ 6.9 & 1.75 \\
+\bottomrule
+\end{tabular}\\[2pt]\parbox{0.95\linewidth}{\scriptsize R = recall, P = precision, both in per cent. B8 = eight Beneish indices; ext. = B8 plus six variables.}
+\end{table*}

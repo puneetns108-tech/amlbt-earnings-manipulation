@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\caption{Sensitivity of the approximate M-Score to each input adaptation, 2003--2008}\label{tab:sens}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Variant & PR-AUC & R@10\% & $\Delta$R@10\% [95\% CI] & Overlap & Flagged \\
+\midrule
+Approximate M (reference) & 0.0119 & 13.4 & -- & 100 & 17.3 \\
+AQI neutral (=1) & 0.0127 & 12.3 & -1.2 [-4.1, +3.1] & 74 & 15.1 \\
+DEPI neutral (=1) & 0.0119 & 13.7 & +0.3 [-0.8, +1.1] & 99 & 17.2 \\
+TATA neutral (=0) & 0.0100 & 10.4 & -3.1 [-5.8, -0.2] & 84 & 16.9 \\
+AQI, DEPI, TATA neutral & 0.0110 & 12.8 & -0.7 [-4.5, +2.5] & 66 & 13.2 \\
+AQI=1 if asset share $\leq$ 0 & 0.0133 & 14.9 & +1.5 [-0.4, +4.5] & 85 & 16.7 \\
+TATA from RSST accruals & 0.0130 & 12.7 & -0.8 [-2.9, +2.7] & 70 & 30.4 \\
+No winsorisation & 0.0100 & 13.1 & -0.4 [-2.7, +0.0] & 94 & 17.5 \\
+\bottomrule
+\end{tabular}\\[2pt]\parbox{0.95\linewidth}{\scriptsize Overlap: share of the reference top 10\% still in the variant's top 10\%. Flagged: share above the $-1.78$ cut-off. SGAI is a constant, so it shifts all scores equally and cannot change any ranking metric.}
+\end{table*}

@@ -1,0 +1,320 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,xcolor,url,cite}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.9}
+\setcounter{dbltopnumber}{3}
+
+% FILL IN: your public repository address
+\newcommand{\repourl}{\textcolor{red}{[ADD GITHUB REPOSITORY URL]}}
+
+\begin{document}
+\title{Can Machine Learning Beat the Beneish M-Score?\\
+Detecting Potential Earnings Manipulation with Interpretable Models}
+\author{\IEEEauthorblockN{Puneet Sharma, Anjali Yadav}
+\IEEEauthorblockA{Goa Institute of Management\\ Big Data Analytics\\
+Student IDs: B2026093, B2026061\\
+Email: puneet.sharma2026b@gim.ac.in, anjali.yadav2026b@gim.ac.in}}
+\maketitle
+
+\begin{abstract}
+Auditors, lenders and regulators need to decide which financial statements to
+examine first. This paper tests whether machine learning ranks firm-years linked
+to SEC enforcement better than an approximate Beneish M-Score, and separates the
+effect of the model class from that of added variables. The data are 109{,}588
+US firm-years with 806 detected cases. Models are trained on earlier years only.
+In 2003--2008, XGBoost on the eight Beneish indices places 19.6\% of cases in the
+riskiest 10\% of firm-years, against 13.4\% for the M-Score. This gain is modest:
+the corresponding PR-AUC interval includes zero. Added variables give a clear
+PR-AUC gain only for logistic regression. No model reduces cost against flagging
+nothing when a missed case costs 10 or 20 false alarms. In 2009--2014 the gains
+of the eight-index models over the M-Score disappear. Changing how unavailable
+accounting items are approximated can also alter which firms are flagged.
+Machine learning may help to order a review queue, but these results do not
+support using it as a stand-alone detector.
+\end{abstract}
+\begin{IEEEkeywords}
+earnings manipulation, financial fraud detection, Beneish M-Score, XGBoost,
+SHAP, explainable machine learning
+\end{IEEEkeywords}
+
+\section{Introduction}
+Reported earnings feed into valuations, lending decisions and audit plans. When
+managers overstate revenue, delay expenses or manage accruals, the people relying
+on those figures bear the cost. Examining every filing closely is not practical,
+so a screening tool is useful if it places the riskier statements near the top
+of a review queue. A missed case can mean a bad loan, an investment loss or an
+audit failure, while a false alarm uses scarce review time and may cast doubt on
+an honest firm.
+
+The Beneish M-Score \cite{beneish1999} is a well-known accounting screen. It
+combines eight financial-statement indices with fixed weights, so a user can see
+how a score arises. Its weights were estimated on an earlier sample, and a
+flexible model might use the same information better. Any such model should also
+be explainable, because an analyst has to justify why a firm was selected. This
+study therefore asks whether a gain, if any, comes from the algorithm or from
+extra information, and how far it can be trusted.
+
+\subsection{Scope and Objectives}
+Labels record \emph{detected} enforcement cases, so the target is potential
+manipulation. The research questions are:
+\begin{itemize}
+\item RQ1: Do learned models on the eight Beneish indices outperform an
+approximate M-Score?
+\item RQ2: Within the same model class, do six added variables help?
+\item RQ3: Which variables do the models rely on, compared with the M-Score?
+\item RQ4: Do conclusions survive input adaptations, cost assumptions and a
+later test period?
+\end{itemize}
+
+\section{Related Work}
+Dechow, Sloan and Sweeney \cite{dechow1996} examined firms subject to SEC
+enforcement actions and linked manipulation to financing motives and weak
+governance. Beneish \cite{beneish1999} turned financial-statement signals into
+the M-Score, and Dechow \emph{et al.} \cite{dechow2011} developed the F-score to
+predict material misstatements. Later work related the probability of
+manipulation to future stock returns \cite{beneish2013}. Accrual-based inputs
+depend on how accruals are measured: balance-sheet estimates can contain errors
+\cite{hribar2002}, and less reliable accrual components are associated with
+lower earnings persistence \cite{richardson2005}.
+
+Data-mining methods have been widely applied to financial fraud
+\cite{ngai2011}. Perols \cite{perols2011} found that logistic regression and
+support vector machines performed well against several more complex classifiers,
+so added complexity does not guarantee better detection. Bao \emph{et al.}
+\cite{bao2020} reported that an ensemble method applied to raw accounting items
+improved on earlier benchmarks.
+
+This study is narrower. It holds the Beneish indices fixed to isolate the model
+class, then adds variables within each model class. It also tests the
+approximations in the comparator and checks a later period. Precision-recall
+measures are used because the positive class is rare \cite{saito2015}, and SHAP
+values describe the tree models \cite{lundberg2017,lundberg2020}.
+
+\section{Methodology}
+\subsection{Data}
+The source is the public Compustat--AAER panel of Bao \emph{et al.}
+\cite{bao2020}: 146{,}045 firm-years, 18{,}444 firms, fiscal 1990--2014, 964
+positives. A positive is a firm-year flagged \texttt{misstate} from SEC
+Accounting and Auditing Enforcement Releases. Rows are dropped when the previous
+fiscal year is missing (24{,}637) or a Beneish index is undefined (11{,}820).
+This leaves 109{,}588 firm-years, 14{,}831 firms and 806 positives (0.74\%).
+
+\input{tables/ranking}
+\input{tables/contrasts}
+\subsection{Features and Comparator}
+Each index compares year $t$ with $t-1$: receivable days (DSRI), gross margin
+(GMI), asset quality (AQI), sales growth (SGI), depreciation (DEPI), SG\&A
+(SGAI), total accruals to assets (TATA) and leverage (LVGI). The comparator uses
+the published weights \cite{beneish1999}:
+\begin{align}
+M ={}& -4.84 + 0.920\,\mathrm{DSRI} + 0.528\,\mathrm{GMI} + 0.404\,\mathrm{AQI}
+\nonumber\\
+&+ 0.892\,\mathrm{SGI} + 0.115\,\mathrm{DEPI} - 0.172\,\mathrm{SGAI}
+\nonumber\\
+&+ 4.679\,\mathrm{TATA} - 0.327\,\mathrm{LVGI}.
+\end{align}
+It is an \emph{approximate} M-Score. The file has no SG\&A item (SGAI $=1$) and
+no net PP\&E (AQI and DEPI use gross PP\&E), and TATA is built from
+balance-sheet changes \cite{hribar2002}: $(\Delta\mathrm{act}-\Delta\mathrm{che})
+-(\Delta\mathrm{lct}-\Delta\mathrm{dlc}-\Delta\mathrm{txp})-\mathrm{dp}$, over
+total assets. With gross PP\&E, the asset-quality share is zero or negative in
+year $t$ or $t-1$ for 63.9\% of retained rows. The extended set (14 inputs,
+13 varying) adds receivable growth, inventory growth, return on assets, the
+soft-assets ratio, leverage level and gross-margin level.
+
+\input{tables/sensitivity}
+\input{tables/cost}
+\subsection{Models and Validation}
+Logistic regression (LR), random forest (RF) \cite{breiman2001} and XGBoost
+(XGB) \cite{chen2016} are fitted on both feature sets with class weighting. For
+test year $y$, training uses years $\le y-2$, a gap that only approximates
+enforcement lag. Training positives whose enforcement case also appears in year
+$y$ are removed. Winsorisation (1st/99th percentile), median imputation and
+scaling (LR) are fitted inside each training fold. Settings are chosen by
+PR-AUC in 3-fold cross-validation grouped by firm; these inner folds are not
+time-ordered. The strongest regularisation offered for LR and the lowest XGB
+learning rate were selected in every year. Cut-offs are fitted on out-of-fold
+training scores. The seed is 42.
+
+\input{tables/robust}
+\begin{figure*}[t]
+\centering\includegraphics[width=0.92\textwidth]{figures/importance.pdf}
+\caption{Share of total attribution by Beneish index (eight-index models), mean
+of test years 2003--2008.}\label{fig:imp}
+\end{figure*}
+\subsection{Evaluation}
+Positives are rare, so PR-AUC and recall within the top $k\%$ of each year's
+ranking are primary \cite{saito2015}. Cost is $(r\,FN+FP)/N$ for
+$r\in\{10,20,50,100\}$. Metrics are averaged over test years. Intervals
+resample whole firms (1000 replicates), keeping a firm's years together; they
+do not include model re-fitting uncertainty. The main window is 2003--2008.
+Years 2009--2014 are a separate transfer check, where enforcement lag is likely
+to leave labels incomplete (102 detected cases in total).
+
+
+\section{Results}
+\subsection{Model Class and Added Features (RQ1, RQ2)}
+Table~\ref{tab:rank} gives yearly averages and Table~\ref{tab:contrast} the
+paired contrasts. Fig.~\ref{fig:year} shows variation between years.
+All models are weak in absolute terms. Positives make up under 1\% of test
+firm-years, PR-AUC stays near 0.02 or below, and ROC-AUC does not exceed 0.66.
+On the eight indices, XGBoost has the highest PR-AUC (0.0208 against 0.0119 for
+the M-Score) and recall in the top 10\% (19.6\% against 13.4\%). Its recall gain
+of 6.2 points has an interval above zero, but its PR-AUC interval does not.
+Logistic regression is practically level with the M-Score, and the random forest
+gains are uncertain.
+
+For RQ2, added variables raise recall in the top 10\% in point estimate for all
+three model classes, yet each interval includes zero. PR-AUC improves clearly
+only for logistic regression ($+0.0050$) and falls in point estimate for the two
+tree models. With 12 intervals per period and no multiplicity adjustment, one or
+two exclusions of zero are limited evidence. No model leads on every measure.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/by_year.pdf}
+\caption{Recall within the top 10\% by test year.}\label{fig:year}
+\end{figure}
+
+\subsection{Comparator Sensitivity (RQ4)}
+Table~\ref{tab:sens} changes one adaptation at a time.
+Removing the TATA signal lowers recall in the top 10\% by 3.1 points and PR-AUC
+by 0.0019, and both intervals exclude zero. Removing winsorisation also lowers
+PR-AUC. The other changes have no clearly measurable effect on average
+performance. The firms selected are less stable. Neutralising AQI keeps only
+74\% of the original top 10\%, and using RSST accruals \cite{richardson2005}
+keeps 70\%, while raising the share above $-1.78$ from 17.3\% to 30.4\%. Similar
+average accuracy can therefore hide different decisions about individual firms.
+
+\subsection{Cost, Later Years and Serial Cases (RQ4)}
+Tables~\ref{tab:cost} and~\ref{tab:robust} report these checks.
+When a missed case costs 10 or 20 false alarms, no model improves on flagging
+nothing. At 50 the gain is negligible. At 100, XGBoost with added variables
+lowers cost from 0.841 to 0.750, about 11\%. The published $-1.78$ cut-off flags
+17.3\% of firm-years and is far more costly than flagging nothing at a ratio of
+20.
+
+In 2009--2014 the M-Score captures 18.6\% of cases in the top 10\%, more than any
+eight-index model (7.8--15.1\%). Logistic regression trails it by 10.8 points,
+with an interval of $-23.6$ to $-0.3$. The random forest with added variables is
+slightly higher at 19.9\%. PR-AUC levels are not comparable with the main window,
+since detected cases are rarer in the later years. Keeping serial cases in
+training raises most 2003--2008 figures; for the random forest with added
+variables, recall rises from 19.2\% to 21.8\%. Part of the apparent skill can
+thus come from seeing the same enforcement case during training.
+
+\subsection{Explanations (RQ3)}
+Fig.~\ref{fig:imp} shows attribution shares averaged over 2003--2008: absolute
+coefficient contributions for the M-Score and LR, SHAP values
+\cite{lundberg2017,lundberg2020} for RF (1000 sampled rows per year) and XGB.
+Total accruals and sales growth are important in all three learned models. The
+M-Score places more of its attribution on asset quality and receivable days.
+Rank agreement with the M-Score is higher for the random forest and XGBoost
+($\rho=0.71$ each) than for logistic regression ($\rho=0.32$), although seven
+ranked variables are too few for a firm conclusion. In the extended models the
+soft-assets ratio takes the largest share: 49\% for logistic regression, 28\%
+for the random forest and 36\% for XGBoost. These shares show what the models
+use. They do not show what causes manipulation.
+
+\section{Discussion}
+\textbf{Answers to the questions.} RQ1: XGBoost gives a modest recall gain in
+2003--2008, but the evidence does not show that learned models are generally
+superior. RQ2: extra variables help in some measures and models, not
+consistently. RQ3: the models lean on accruals and sales growth, and on soft
+assets when it is available. RQ4: the conclusions are sensitive to the cost
+ratio and the test period, and the flagged firms depend on how inputs are
+approximated.
+
+\textbf{Practical meaning.} Between 2003 and 2008, moving from the M-Score to
+XGBoost would have meant roughly two more detected cases per year for the same
+10\% review budget. This may matter when each case is very costly. However,
+only about 1--2\% of reviewed firm-years are detected positives, so a review
+pays off only if a missed case costs at least about 56 times a false alarm. An
+auditor or lender could use a ranking as one input for ordering reviews, along
+with professional judgement. A flag should never be read as proof of
+manipulation. The model should also be monitored and re-tested over time.
+
+The weaker later results have several possible explanations that this study does
+not separate: cases not yet announced, changes in reporting or enforcement, and
+chance variation with only 102 detected cases.
+
+\textbf{Limitations.} Labels cover detected cases only, so undetected
+manipulation is counted as negative. The comparator is an approximate M-Score.
+The two-year training gap may be shorter than the true enforcement lag, so some
+training labels might not have been known at the time. Each test year has few
+positives. Bootstrap intervals exclude model re-fitting uncertainty. Inner
+validation folds are not time-ordered, and some selected settings lie at the
+edge of their grids. The results come from US firms and need separate testing
+before use elsewhere, including in India.
+
+\section{Reproducibility}
+Code, results and the cleaned panel are at \repourl. To reproduce: install
+\texttt{requirements.txt}; place the source CSV in \texttt{data/}; run
+\texttt{bash run\_all.sh}. \texttt{results/run\_metadata.json} records library
+versions, the data hash, row attrition and the settings chosen each year. The
+\texttt{README} gives every feature formula.
+
+\subsection{AI Use Declaration}
+Claude (Anthropic), an AI tool, generated the project's source code, analysis,
+tables, figures and the text of this report, including the abstract, all
+sections and the interpretation of results. AI help was also used for the first
+version.
+
+\section{Conclusion}
+Machine learning can beat an approximate M-Score on some measures, but not
+reliably enough to replace it. The clearest gain, XGBoost recall in 2003--2008,
+is modest, does not lead to savings at low cost ratios and does not persist
+against the M-Score in 2009--2014. Testing the comparator, the cost assumption
+and a later period changes how much confidence a headline result deserves.
+Future work could obtain the missing accounting items to rebuild the exact
+M-Score, use rolling validation with actual enforcement announcement dates, and
+test the approach on Indian firms.
+
+\begin{thebibliography}{14}
+\bibitem{beneish1999} M. D. Beneish, ``The detection of earnings
+manipulation,'' \emph{Financial Analysts J.}, vol. 55, no. 5, pp. 24--36, 1999.
+\bibitem{dechow1996} P. M. Dechow, R. G. Sloan, and A. P. Sweeney, ``Causes and
+consequences of earnings manipulation: An analysis of firms subject to
+enforcement actions by the SEC,'' \emph{Contemp. Account. Res.}, vol. 13, no. 1,
+pp. 1--36, 1996.
+\bibitem{dechow2011} P. M. Dechow, W. Ge, C. R. Larson, and R. G. Sloan,
+``Predicting material accounting misstatements,'' \emph{Contemp. Account. Res.},
+vol. 28, no. 1, pp. 17--82, 2011.
+\bibitem{beneish2013} M. D. Beneish, C. M. C. Lee, and D. C. Nichols, ``Earnings
+manipulation and expected returns,'' \emph{Financial Analysts J.}, vol. 69,
+no. 2, pp. 57--82, 2013.
+\bibitem{hribar2002} P. Hribar and D. W. Collins, ``Errors in estimating
+accruals: Implications for empirical research,'' \emph{J. Account. Res.},
+vol. 40, no. 1, pp. 105--134, 2002.
+\bibitem{richardson2005} S. A. Richardson, R. G. Sloan, M. T. Soliman, and
+I. Tuna, ``Accrual reliability, earnings persistence and stock prices,''
+\emph{J. Account. Econ.}, vol. 39, no. 3, pp. 437--485, 2005.
+\bibitem{ngai2011} E. W. T. Ngai, Y. Hu, Y. H. Wong, Y. Chen, and X. Sun, ``The
+application of data mining techniques in financial fraud detection: A
+classification framework and an academic review of literature,'' \emph{Decis.
+Support Syst.}, vol. 50, no. 3, pp. 559--569, 2011.
+\bibitem{perols2011} J. Perols, ``Financial statement fraud detection: An
+analysis of statistical and machine learning algorithms,'' \emph{Auditing: J.
+Pract. Theory}, vol. 30, no. 2, pp. 19--50, 2011.
+\bibitem{bao2020} Y. Bao, B. Ke, B. Li, Y. J. Yu, and J. Zhang, ``Detecting
+accounting fraud in publicly traded U.S. firms using a machine learning
+approach,'' \emph{J. Account. Res.}, vol. 58, no. 1, pp. 199--235, 2020.
+\bibitem{saito2015} T. Saito and M. Rehmsmeier, ``The precision-recall plot is
+more informative than the ROC plot when evaluating binary classifiers on
+imbalanced datasets,'' \emph{PLoS ONE}, vol. 10, no. 3, e0118432, 2015.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to
+interpreting model predictions,'' in \emph{Adv. Neural Inf. Process. Syst. 30},
+2017, pp. 4765--4774.
+\bibitem{lundberg2020} S. M. Lundberg \emph{et al.}, ``From local explanations
+to global understanding with explainable AI for trees,'' \emph{Nature Mach.
+Intell.}, vol. 2, no. 1, pp. 56--67, 2020.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Mach. Learn.},
+vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting
+system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data
+Mining}, 2016, pp. 785--794.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Mean cost per firm-year, $(r\,FN+FP)/N$, 2003--2008}\label{tab:cost}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & $r{=}10$ & $r{=}20$ & $r{=}50$ & $r{=}100$ \\
+\midrule
+Approx. M-Score & 0.084 & 0.168 & 0.422 & 0.879 \\
+LR, B8 & 0.084 & 0.168 & 0.421 & 0.848 \\
+RF, B8 & 0.084 & 0.168 & 0.424 & 0.786 \\
+XGB, B8 & 0.084 & 0.168 & 0.419 & 0.798 \\
+LR, ext. & 0.084 & 0.168 & 0.422 & 0.799 \\
+RF, ext. & 0.084 & 0.168 & 0.431 & 0.759 \\
+XGB, ext. & 0.084 & 0.168 & 0.428 & 0.750 \\
+M at fixed $-1.78$ & 0.239 & 0.308 & 0.513 & 0.855 \\
+Flag nothing & 0.084 & 0.168 & 0.421 & 0.841 \\
+Flag all & 0.992 & 0.992 & 0.992 & 0.992 \\
+\bottomrule
+\end{tabular}\\[2pt]\parbox{0.95\linewidth}{\scriptsize Cut-offs minimise training cost on out-of-fold scores; $r=c_{FN}/c_{FP}$.}
+\end{table}

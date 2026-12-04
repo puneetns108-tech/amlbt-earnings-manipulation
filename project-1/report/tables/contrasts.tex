@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\caption{Model-class effect (first three rows of each block) and added-feature effect (last three)}\label{tab:contrast}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Contrast & $\Delta$PR-AUC [95\% CI] & $\Delta$R@10\%, points [95\% CI] \\
+\midrule
+\multicolumn{3}{l}{\textit{Test years 2003--08}} \\
+LR, B8 $-$ M & +0.0002 [-0.0074, +0.0034] & +0.0 [-3.5, +4.4] \\
+RF, B8 $-$ M & +0.0032 [-0.0055, +0.0127] & +2.7 [-3.6, +9.9] \\
+XGB, B8 $-$ M & +0.0089 [-0.0010, +0.0291] & +6.2 [+0.5, +12.6] \\
+LR, ext. $-$ LR, B8 & +0.0050 [+0.0018, +0.0154] & +6.7 [-1.6, +14.6] \\
+RF, ext. $-$ RF, B8 & -0.0015 [-0.0109, +0.0027] & +3.1 [-4.2, +10.3] \\
+XGB, ext. $-$ XGB, B8 & -0.0059 [-0.0246, +0.0018] & +2.1 [-6.3, +9.6] \\
+\multicolumn{3}{l}{\textit{Test years 2009--14}} \\
+LR, B8 $-$ M & -0.0008 [-0.0091, +0.0015] & -10.8 [-23.6, -0.3] \\
+RF, B8 $-$ M & +0.0002 [-0.0083, +0.0047] & -4.4 [-17.7, +5.5] \\
+XGB, B8 $-$ M & +0.0003 [-0.0081, +0.0028] & -3.5 [-16.3, +5.9] \\
+LR, ext. $-$ LR, B8 & +0.0025 [+0.0002, +0.0074] & +4.2 [-3.5, +12.0] \\
+RF, ext. $-$ RF, B8 & +0.0027 [-0.0007, +0.0093] & +5.7 [-3.0, +13.7] \\
+XGB, ext. $-$ XGB, B8 & +0.0018 [-0.0006, +0.0068] & -2.6 [-11.4, +6.3] \\
+\bottomrule
+\end{tabular}\\[2pt]\parbox{0.95\linewidth}{\scriptsize Firm-clustered paired bootstrap, 1000 replicates, predictions held fixed; no multiplicity adjustment.}
+\end{table*}

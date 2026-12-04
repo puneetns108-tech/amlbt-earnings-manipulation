@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Later test years, and 2003--2008 without removing serial cases from training}\label{tab:robust}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{2009--2014} & \multicolumn{2}{c}{Serial cases kept} \\
+Model & PR-AUC & R@10\% & PR-AUC & R@10\% \\
+\midrule
+Approx. M-Score & 0.0061 & 18.6 & 0.0119 & 13.4 \\
+LR, B8 & 0.0054 & 7.8 & 0.0122 & 14.5 \\
+RF, B8 & 0.0063 & 14.2 & 0.0170 & 16.8 \\
+XGB, B8 & 0.0064 & 15.1 & 0.0207 & 20.9 \\
+LR, ext. & 0.0079 & 12.0 & 0.0180 & 21.8 \\
+RF, ext. & 0.0091 & 19.9 & 0.0169 & 21.8 \\
+XGB, ext. & 0.0082 & 12.4 & 0.0174 & 22.1 \\
+\bottomrule
+\end{tabular}\\[2pt]\parbox{0.95\linewidth}{\scriptsize The M-Score has no fitted weights, so serial-case handling does not affect it.}
+\end{table}
